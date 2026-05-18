@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUARAFER - Orçamento Online</title>
+    <!-- ADICIONEI ESSAS LINHAS PARA CONTROLAR O QUE APARECE NO WHATSAPP -->
+    <meta property="og:title" content="GUARAFER - Orçamento Online" />
+    <meta property="og:description" content="Orçamento rápido e fácil para serralheria." />
+    <style>
+        body { 
+            font-family: 'Arial', sans-serif; 
+            max-width: 800px; 
+            margin: 30px auto; 
+            padding: 20px; 
+            border: 2px solid #FFD100; 
+            background: #003366; 
+        }
+        .cabecalho { 
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+        h1 { font-size: 36px; margin: 0; line-height: 1.2; font-weight: bold; color: #FFD100;}
+        h2 { font-size: 22px; margin: 0 0 15px 0; color: #FFD100;}
+        
+        /* TEXTO AMARELO E BRANCO */
+        .servicos { color: #FFFFFF; font-size: 18px; }
+        .dados-empresa { color: #FFFFFF; font-size: 16px; }
+
+        .dados { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; text-align: left;}
+        .campo { border-bottom: 1px solid #FFD100; padding: 5px; color: #FFD100;}
+        input { 
+            width: 100%; 
+            border: none; 
+            border-bottom: 1px solid #FFD100; 
+            background: transparent; 
+            font-size: 16px; 
+            padding: 5px; 
+            outline: none; 
+            color: #FFFFFF; 
+        }
+        input::placeholder { color: #CCCCCC; }
+
+        /* ESTILO DA TABELA - TODOS OS CAMPOS GRANDES */
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th { 
+            border: 1px solid #FFD100; 
+            padding: 8px; 
+            text-align: center; 
+            font-size: 14px; 
+            background-color: #002244; 
+            color: #FFD100;
+        }
+        
+        /* AQUI ESTÁ A MUDANÇA: TODOS OS TD SÃO TEXTarea */
+        td { 
+            border: 1px solid #FFD100; 
+            padding: 0px; 
+            vertical-align: top;
+        }
+        td textarea {
+            width: 100%;
+            min-height: 60px; 
+            border: none; 
+            background: transparent;
+            color: #FFFFFF;
+            font-size: 14px;
+            resize: vertical; 
+            outline: none;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .botao-zap { 
+            background-color: #25D366; 
+            color: white; 
+            padding: 15px; 
+            font-size: 18px; 
+            border: none; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-top: 40px; 
+            border-radius: 5px; 
+            font-weight: bold; 
+        }
+        
+        /* ESTILO DO BOTÃO ADMIN */
+        #btnAdmin {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #000;
+            color: #FFD100;
+            border: 1px solid #FFD100;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 999;
+        }
+        #painelAdmin {
+            display: none;
+            position: fixed;
+            top: 50px;
+            right: 10px;
+            background: #002244;
+            border: 1px solid #FFD100;
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 999;
+            width: 250px;
+            color: #FFD100;
+        }
+        #painelAdmin input, #painelAdmin button, #painelAdmin select {
+            width: 100%;
+            margin: 5px 0;
+            padding: 8px;
+            background: #003366;
+            color: #FFD100;
+            border: 1px solid #FFD100;
+        }
+        [contenteditable="true"] {
+            background-color: #004080 !important;
+            outline: 1px dashed #FFD100 !important;
+        }
+        .btn-sair {
+            background: red !important;
+            color: white !important;
+        }
+
+        /* AJUSTES ESPECIAIS PARA CELULAR */
+        @media (max-width: 600px) {
+            body { padding: 15px; margin: 15px; }
+            .dados { grid-template-columns: 1fr; }
+            h1 { font-size: 28px; }
+            th, td { padding: 6px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btnAdmin" onclick="togglePainel()">🔐 Administrador</button>
+
+    <div id="painelAdmin">
+        <h4>Painel de Controle</h4>
+        <input type="password" id="senha" placeholder="Digite a senha">
+        <button onclick="verificarSenha()">Entrar</button>
+        
+        <div id="opcoes" style="display:none; margin-top:15px;">
+            <label>Tamanho da Fonte:</label>
+            <input type="number" id="tamanhoFonte" value="16" onchange="mudarFonte()">
+            
+            <label>Cor do Texto:</label>
+            <input type="color" id="corTexto" value="#FFD100" onchange="mudarCorTexto()">
+            
+            <label>Cor de Fundo:</label>
+            <input type="color" id="corFundo" value="#003366" onchange="mudarCorFundo()">
+            
+            <p><small>Clique no texto para editar diretamente!</small></p>
+            
+            <button class="btn-sair" onclick="sairAdmin()">❌ Sair do Modo Admin</button>
+        </div>
+    </div>
+
+    <div class="cabecalho">
+        <h1>GUARAFER</h1>
+        <h2>SERRALHERIA</h2>
+        <!-- COLOQUEI OS SERVIÇOS DENTRO DE UMA TAG ESPECIAL PARA O WHATSAPP NÃO LER -->
+        <div style="display:none;">
+        PORTÕES BASCULANTES - PORTAS<br>
+        VITRÔS - GRADES - AUTOMATIZAÇÃO<br>
+        E CONSERTOS EM GERAL
+        </div>
+        <p class="dados-empresa">
+        Alexandre (35) 98889-7361<br>
+        Rua Júlio Tavares, 1584 - Centro - Guaranésia/MG<br>
+        CNPJ: 31.594.670/0001-07
+        </p>
+    </div>
+
+    <hr style="border-color: #FFD100;">
+
+    <div class="dados">
+        <div class="campo">Nome: <input type="text" id="nome"></div>
+        <!-- CAMPO ALTERADO PARA NÚMERO DO CLIENTE -->
+        <div class="campo">Tel. do Cliente: <input type="text" id="telefoneCliente" placeholder="Digite o número aqui"></div>
+        <div class="campo">Cidade: <input type="text" id="cidade"></div>
+        <div class="campo">Endereco: <input type="text" id="endereco"></div>
+    </div>
+
+    <table>
+        <tr>
+            <th>QUANT.</th>
+            <th>ESPECIFICAÇÃO</th>
+            <th>P. UNIT.</th>
+            <th>TOTAL</th>
+        </tr>
+        <tr>
+            <!-- AGORA TODOS SÃO TEXTarea PARA ESTICAR -->
+            <td><textarea id="q1"></textarea></td>
+            <td><textarea id="e1"></textarea></td>
+            <td><textarea id="p1"></textarea></td>
+            <td><textarea id="t1"></textarea></td>
+        </tr>
+    </table>
+
+    <button class="botao-zap" onclick="enviarWhatsApp()">ENVIAR ORÇAMENTO PELO WHATSAPP</button>
+
+    <script>
+        const SENHA_CORRETA = "456123";
+        let adminAtivo = false;
+        let painelAberto = false;
+
+        function togglePainel() {
+            const painel = document.getElementById('painelAdmin');
+            painelAberto = !painelAberto;
+            painel.style.display = painelAberto ? 'block' : 'none';
+        }
+
+        function verificarSenha() {
+            const senha = document.getElementById('senha').value;
+            if (senha === SENHA_CORRETA) {
+                adminAtivo = true;
+                document.getElementById('opcoes').style.display = 'block';
+                alert('✅ Acesso Liberado! Você pode editar tudo agora.');
+                document.querySelectorAll('p, h1, h2, th, td').forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                });
+            } else {
+                alert('❌ Senha incorreta!');
+            }
+        }
+
+        function sairAdmin() {
+            adminAtivo = false;
+            document.getElementById('opcoes').style.display = 'none';
+            document.getElementById('senha').value = '';
+            alert('🔒 Modo Admin desativado!');
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.style.backgroundColor = '';
+                el.style.outline = 'none';
+            });
+        }
+
+        function mudarFonte() {
+            const tamanho = document.getElementById('tamanhoFonte').value + 'px';
+            document.body.style.fontSize = tamanho;
+        }
+
+        function mudarCorTexto() {
+            const cor = document.getElementById('corTexto').value;
+            document.body.style.color = cor;
+        }
+
+        function mudarCorFundo() {
+            const cor = document.getElementById('corFundo').value;
+            document.body.style.background = cor;
+        }
+
+        function enviarWhatsApp() {
+            const nome = document.getElementById('nome').value;
+            // PEGA O NÚMERO DIGITADO PELO USUÁRIO
+            const telefoneCliente = document.getElementById('telefoneCliente').value.replace(/\D/g, '');
+            const cidade = document.getElementById('cidade').value;
+            const endereco = document.getElementById('endereco').value;
+
+            const item = `ITEM: ${document.getElementById('q1').value} - ${document.getElementById('e1').value} - R$${document.getElementById('p1').value} - Total: R$${document.getElementById('t1').value}`;
+
+            const mensagem = `🧾 ORÇAMENTO - GUARAFER SERRALHERIA
+
+🏢 DADOS DA EMPRESA:
+Alexandre (35) 98889-7361
+Rua Júlio Tavares, 1584 - Centro - Guaranésia/MG
+CNPJ: 31.594.670/0001-07
+
+👤 DADOS DO CLIENTE:
+Nome: ${nome}
+Cidade: ${cidade}
+Endereço: ${endereco}
+
+📋 ITEM:
+${item}
+
+Aguardamos o retorno!`;
+
+            // VALIDAÇÃO DO NÚMERO
+            if(telefoneCliente.length < 10) {
+                alert("⚠️ Digite o número do cliente corretamente com DDD!");
+                return;
+            }
+
+            // ENVIA PARA O NÚMERO DO CLIENTE DIGITADO
+            window.open(`https://wa.me/55${telefoneCliente}?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+    </script>
+
+</body>
+</html>
